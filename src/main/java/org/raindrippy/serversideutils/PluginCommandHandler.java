@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 public class PluginCommandHandler implements CommandExecutor {
     private final WarningsManager warningsManager;
@@ -27,7 +28,8 @@ public class PluginCommandHandler implements CommandExecutor {
     private final CredentialsManager credentialsManager;
     private final AuthService authService;
     private final Economy econ;
-    private final boolean digitalEconomyEnabled;
+    /** Whether the economy is on right now (the admin panel's toggle, see {@link EconomyToggle}). */
+    private final BooleanSupplier digitalEconomyEnabled;
     private final CombatLogManager combatLogManager;
     private final TickMonitor tickMonitor;
 
@@ -39,7 +41,7 @@ public class PluginCommandHandler implements CommandExecutor {
                                 CredentialsManager credentialsManager,
                                 AuthService authService,
                                 Economy econ,
-                                boolean digitalEconomyEnabled,
+                                BooleanSupplier digitalEconomyEnabled,
                                 TickMonitor tickMonitor) {
         this.warningsManager = warningsManager;
         this.scoreboardService = scoreboardService;
@@ -280,15 +282,16 @@ public class PluginCommandHandler implements CommandExecutor {
     }
 
     private boolean handleSendMoney(Player player, String[] args) {
+        boolean economyOn = digitalEconomyEnabled.getAsBoolean();
         if (args.length != 2) {
             String message = "Usage: /sendmoney <player> <amount>";
-            if (!digitalEconomyEnabled) {
+            if (!economyOn) {
                 message = "Digital economy is disabled, however the correct command usage would be: /sendmoney <player> <amount>";
             }
             player.sendMessage(ChatColor.RED + message);
             return true;
         }
-        if (!digitalEconomyEnabled) {
+        if (!economyOn) {
             player.sendMessage(ChatColor.RED + "Digital economy is disabled.");
             return true;
         }

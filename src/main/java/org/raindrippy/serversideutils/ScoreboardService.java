@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 public class ScoreboardService {
     private static final String OBJECTIVE_NAME = "balance";
@@ -22,11 +23,12 @@ public class ScoreboardService {
     private final Set<UUID> scoreboardPlayers = new HashSet<>();
     private final ScoreboardManager scoreboardManager;
     private final Economy econ;
-    private final boolean digitalEconomyEnabled;
+    /** Whether the economy is on right now; the balance line comes and goes with it. */
+    private final BooleanSupplier digitalEconomyEnabled;
     private final int season;
     private final String theme;
 
-    public ScoreboardService(Economy econ, boolean digitalEconomyEnabled, int season, String theme) {
+    public ScoreboardService(Economy econ, BooleanSupplier digitalEconomyEnabled, int season, String theme) {
         this.econ = econ;
         this.digitalEconomyEnabled = digitalEconomyEnabled;
         this.season = season;
@@ -78,7 +80,7 @@ public class ScoreboardService {
         lines.add(ChatColor.GOLD + "" + ChatColor.BOLD + " ✦ "
                 + ChatColor.WHITE + ChatColor.ITALIC + player.getName());
 
-        if (digitalEconomyEnabled) {
+        if (digitalEconomyEnabled.getAsBoolean()) {
             String formattedBalance = String.format("%,.2f", econ.getBalance(player));
             lines.add(ChatColor.GRAY + " Balance: " + ChatColor.GREEN + "$" + formattedBalance);
         }

@@ -1,0 +1,3 @@
+# Admin overrides, in final currency. The admin's word is final: these items keep exactly this value
+# (spreads still apply) and recipes never change it. /mprice set <item> <value> writes here.
+items: {}

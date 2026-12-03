@@ -1,0 +1,41 @@
+name: PriceCore mod
+
+# Builds the server-side NeoForge mod in pricecore/. It is not deployed automatically: drop the jar
+# into the server's mods/ folder on the next restart (a mods/ change is a pack change).
+on:
+  push:
+    paths: ['pricecore/**', '.github/workflows/pricecore.yml']
+  pull_request:
+    paths: ['pricecore/**']
+
+concurrency:
+  group: pricecore-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pricecore
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Build the mod
+      run: ./gradlew build --console=plain
+
+    - name: Upload built JAR
+      uses: actions/upload-artifact@v4
+      with:
+        name: pricecore-jar
+        path: pricecore/build/libs/pricecore-*.jar
+        retention-days: 14

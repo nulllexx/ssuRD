@@ -1,0 +1,428 @@
+{
+  "generated_at": "2026-11-28T15:56:31.232125139Z",
+  "dimensions": {
+    "minecraft:overworld": {
+      "chunks": 81,
+      "blocks": {
+        "minecraft:amethyst_block": {
+          "count": 1470,
+          "sum_y": -48688
+        },
+        "minecraft:amethyst_cluster": {
+          "count": 4,
+          "sum_y": -80
+        },
+        "minecraft:andesite": {
+          "count": 80112,
+          "sum_y": 2280640
+        },
+        "minecraft:azure_bluet": {
+          "count": 1,
+          "sum_y": 72
+        },
+        "minecraft:bedrock": {
+          "count": 62059,
+          "sum_y": -3475304
+        },
+        "minecraft:budding_amethyst": {
+          "count": 117,
+          "sum_y": -3944
+        },
+        "minecraft:calcite": {
+          "count": 2117,
+          "sum_y": -71368
+        },
+        "minecraft:chest": {
+          "count": 7,
+          "sum_y": -56
+        },
+        "minecraft:clay": {
+          "count": 61,
+          "sum_y": 3416
+        },
+        "minecraft:coal_ore": {
+          "count": 6828,
+          "sum_y": 303360
+        },
+        "minecraft:cobblestone": {
+          "count": 496,
+          "sum_y": -4496
+        },
+        "minecraft:copper_ore": {
+          "count": 5644,
+          "sum_y": 215680
+        },
+        "minecraft:cornflower": {
+          "count": 5,
+          "sum_y": 360
+        },
+        "minecraft:dandelion": {
+          "count": 13,
+          "sum_y": 840
+        },
+        "minecraft:deepslate": {
+          "count": 1111880,
+          "sum_y": -32766080
+        },
+        "minecraft:deepslate_coal_ore": {
+          "count": 94,
+          "sum_y": 144
+        },
+        "minecraft:deepslate_copper_ore": {
+          "count": 500,
+          "sum_y": -1072
+        },
+        "minecraft:deepslate_diamond_ore": {
+          "count": 2013,
+          "sum_y": -73592
+        },
+        "minecraft:deepslate_gold_ore": {
+          "count": 1766,
+          "sum_y": -49264
+        },
+        "minecraft:deepslate_iron_ore": {
+          "count": 2289,
+          "sum_y": -38008
+        },
+        "minecraft:deepslate_lapis_ore": {
+          "count": 1129,
+          "sum_y": -22136
+        },
+        "minecraft:deepslate_redstone_ore": {
+          "count": 2811,
+          "sum_y": -111304
+        },
+        "minecraft:diamond_ore": {
+          "count": 43,
+          "sum_y": 264
+        },
+        "minecraft:diorite": {
+          "count": 79926,
+          "sum_y": 2196352
+        },
+        "minecraft:dirt": {
+          "count": 54763,
+          "sum_y": 2970552
+        },
+        "minecraft:glow_lichen": {
+          "count": 224,
+          "sum_y": 1200
+        },
+        "minecraft:gold_ore": {
+          "count": 366,
+          "sum_y": 4768
+        },
+        "minecraft:granite": {
+          "count": 72604,
+          "sum_y": 2117376
+        },
+        "minecraft:grass_block": {
+          "count": 10883,
+          "sum_y": 782648
+        },
+        "minecraft:gravel": {
+          "count": 41625,
+          "sum_y": 320216
+        },
+        "minecraft:iron_ore": {
+          "count": 3935,
+          "sum_y": 89896
+        },
+        "minecraft:kelp": {
+          "count": 17,
+          "sum_y": 952
+        },
+        "minecraft:kelp_plant": {
+          "count": 85,
+          "sum_y": 4760
+        },
+        "minecraft:lapis_ore": {
+          "count": 846,
+          "sum_y": 21952
+        },
+        "minecraft:large_amethyst_bud": {
+          "count": 9,
+          "sum_y": -264
+        },
+        "minecraft:lava": {
+          "count": 11596,
+          "sum_y": -379424
+        },
+        "minecraft:magma_block": {
+          "count": 85,
+          "sum_y": 504
+        },
+        "minecraft:medium_amethyst_bud": {
+          "count": 9,
+          "sum_y": -312
+        },
+        "minecraft:mossy_cobblestone": {
+          "count": 203,
+          "sum_y": -1800
+        },
+        "minecraft:oak_leaves": {
+          "count": 141,
+          "sum_y": 10152
+        },
+        "minecraft:oak_log": {
+          "count": 10,
+          "sum_y": 720
+        },
+        "minecraft:oxeye_daisy": {
+          "count": 3,
+          "sum_y": 216
+        },
+        "minecraft:poppy": {
+          "count": 3,
+          "sum_y": 216
+        },
+        "minecraft:raw_iron_block": {
+          "count": 8,
+          "sum_y": -336
+        },
+        "minecraft:redstone_ore": {
+          "count": 204,
+          "sum_y": 1440
+        },
+        "minecraft:sand": {
+          "count": 1940,
+          "sum_y": 108448
+        },
+        "minecraft:seagrass": {
+          "count": 446,
+          "sum_y": 22960
+        },
+        "minecraft:short_grass": {
+          "count": 1957,
+          "sum_y": 143496
+        },
+        "minecraft:small_amethyst_bud": {
+          "count": 5,
+          "sum_y": -168
+        },
+        "minecraft:smooth_basalt": {
+          "count": 2664,
+          "sum_y": -89792
+        },
+        "minecraft:spawner": {
+          "count": 4,
+          "sum_y": -32
+        },
+        "minecraft:stone": {
+          "count": 794505,
+          "sum_y": 27675848
+        },
+        "minecraft:tall_grass": {
+          "count": 224,
+          "sum_y": 17088
+        },
+        "minecraft:tall_seagrass": {
+          "count": 422,
+          "sum_y": 21072
+        },
+        "minecraft:tuff": {
+          "count": 91590,
+          "sum_y": -2864576
+        },
+        "minecraft:water": {
+          "count": 147678,
+          "sum_y": 5823632
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "chunks": 81,
+      "blocks": {
+        "minecraft:bedrock": {
+          "count": 3,
+          "sum_y": 248
+        },
+        "minecraft:end_stone": {
+          "count": 291468,
+          "sum_y": 11330432
+        },
+        "minecraft:fire": {
+          "count": 3,
+          "sum_y": 264
+        },
+        "minecraft:iron_bars": {
+          "count": 126,
+          "sum_y": 10832
+        },
+        "minecraft:obsidian": {
+          "count": 5799,
+          "sum_y": 248728
+        }
+      }
+    },
+    "minecraft:the_nether": {
+      "chunks": 81,
+      "blocks": {
+        "minecraft:ancient_debris": {
+          "count": 123,
+          "sum_y": 2984
+        },
+        "minecraft:basalt": {
+          "count": 1604,
+          "sum_y": 99600
+        },
+        "minecraft:bedrock": {
+          "count": 124408,
+          "sum_y": 7981824
+        },
+        "minecraft:blackstone": {
+          "count": 25701,
+          "sum_y": 734200
+        },
+        "minecraft:blackstone_slab": {
+          "count": 11,
+          "sum_y": 440
+        },
+        "minecraft:blackstone_stairs": {
+          "count": 16,
+          "sum_y": 768
+        },
+        "minecraft:chain": {
+          "count": 10,
+          "sum_y": 400
+        },
+        "minecraft:chest": {
+          "count": 12,
+          "sum_y": 672
+        },
+        "minecraft:chiseled_polished_blackstone": {
+          "count": 19,
+          "sum_y": 856
+        },
+        "minecraft:cracked_polished_blackstone_bricks": {
+          "count": 5554,
+          "sum_y": 320816
+        },
+        "minecraft:crimson_fungus": {
+          "count": 170,
+          "sum_y": 11216
+        },
+        "minecraft:crimson_nylium": {
+          "count": 6639,
+          "sum_y": 423752
+        },
+        "minecraft:crimson_roots": {
+          "count": 1073,
+          "sum_y": 68136
+        },
+        "minecraft:crimson_stem": {
+          "count": 1974,
+          "sum_y": 130176
+        },
+        "minecraft:fire": {
+          "count": 11,
+          "sum_y": 536
+        },
+        "minecraft:gilded_blackstone": {
+          "count": 130,
+          "sum_y": 6336
+        },
+        "minecraft:glowstone": {
+          "count": 546,
+          "sum_y": 50352
+        },
+        "minecraft:gold_block": {
+          "count": 20,
+          "sum_y": 864
+        },
+        "minecraft:gravel": {
+          "count": 14236,
+          "sum_y": 300928
+        },
+        "minecraft:lantern": {
+          "count": 3,
+          "sum_y": 120
+        },
+        "minecraft:lava": {
+          "count": 76965,
+          "sum_y": 1730088
+        },
+        "minecraft:magma_block": {
+          "count": 21958,
+          "sum_y": 631168
+        },
+        "minecraft:nether_gold_ore": {
+          "count": 3217,
+          "sum_y": 173256
+        },
+        "minecraft:nether_quartz_ore": {
+          "count": 10154,
+          "sum_y": 535280
+        },
+        "minecraft:nether_sprouts": {
+          "count": 2030,
+          "sum_y": 142976
+        },
+        "minecraft:nether_wart": {
+          "count": 1,
+          "sum_y": 40
+        },
+        "minecraft:nether_wart_block": {
+          "count": 11005,
+          "sum_y": 757560
+        },
+        "minecraft:netherrack": {
+          "count": 1328529,
+          "sum_y": 78786264
+        },
+        "minecraft:polished_blackstone_brick_stairs": {
+          "count": 144,
+          "sum_y": 8896
+        },
+        "minecraft:polished_blackstone_bricks": {
+          "count": 11197,
+          "sum_y": 653096
+        },
+        "minecraft:shroomlight": {
+          "count": 1303,
+          "sum_y": 91096
+        },
+        "minecraft:soul_sand": {
+          "count": 9,
+          "sum_y": 328
+        },
+        "minecraft:twisting_vines": {
+          "count": 184,
+          "sum_y": 13664
+        },
+        "minecraft:twisting_vines_plant": {
+          "count": 613,
+          "sum_y": 43928
+        },
+        "minecraft:warped_fungus": {
+          "count": 493,
+          "sum_y": 34968
+        },
+        "minecraft:warped_nylium": {
+          "count": 22407,
+          "sum_y": 1522664
+        },
+        "minecraft:warped_roots": {
+          "count": 2846,
+          "sum_y": 199040
+        },
+        "minecraft:warped_stem": {
+          "count": 5344,
+          "sum_y": 371248
+        },
+        "minecraft:warped_wart_block": {
+          "count": 28370,
+          "sum_y": 2003056
+        },
+        "minecraft:weeping_vines": {
+          "count": 379,
+          "sum_y": 25704
+        },
+        "minecraft:weeping_vines_plant": {
+          "count": 825,
+          "sum_y": 57912
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 name: ServerSideUtils
-version: 11.3
+version: 12.0
 main: org.raindrippy.serversideutils.Main
 api-version: 1.21
 depend: [Vault]
@@ -92,6 +92,32 @@ commands:
     usage: /ping [player]
     permission: serversideutils.ping
 
+  shop:
+    description: Opens the shop (vanilla and modded items, auto-priced).
+    usage: /shop [mod]
+    aliases: [modshop, mshop, market]
+    permission: serversideutils.modshop
+
+  sellall:
+    description: Sells everything sellable in your inventory (the hotbar is kept).
+    usage: /sellall
+    permission: serversideutils.sell
+
+  sellhand:
+    description: Sells the stack in your hand.
+    usage: /sellhand
+    permission: serversideutils.sell
+
+  sellgui:
+    description: Opens a box to drop items into; they are sold when you close it.
+    usage: /sellgui
+    permission: serversideutils.sell
+
+  mprice:
+    description: Auto-priced shop admin (why, set, unset, recompute, publish, diff, report, exploits, probe, selftest).
+    usage: /mprice <why|set|unset|recompute|publish|diff|report|exploits|probe>
+    permission: serversideutils.mprice
+
 permissions:
   serversideutils.*:
     description: Gives access to all ServerSideUtils commands
@@ -111,6 +137,10 @@ permissions:
       serversideutils.removestrike: true
       serversideutils.ping: true
       serversideutils.ping.others: true
+      serversideutils.mprice: true
+      serversideutils.modshop: true
+      serversideutils.sell: true
+      serversideutils.mprice.alerts: true
   serversideutils.eventhub:
     description: Allows use of /eventhub
     default: true
@@ -170,3 +200,19 @@ permissions:
   serversideutils.ping.others:
     description: Allows checking another player's ping with /ping <player>
     default: op
+
+  serversideutils.mprice:
+    description: Allows the /mprice auto-shop admin commands
+    default: op
+
+  serversideutils.mprice.alerts:
+    description: Receives auto-shop exploit and validator alerts in chat
+    default: op
+
+  serversideutils.modshop:
+    description: Allows opening the shop with /shop
+    default: true
+
+  serversideutils.sell:
+    description: Allows /sellall, /sellhand and /sellgui
+    default: true
