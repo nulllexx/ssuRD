@@ -1,0 +1,34 @@
+# Tag/material inheritance: one line prices every mod's version of a material.
+#
+# An item tagged c:<form>/<material> (or legacy forge:<form>/<material>) gets
+#   unit value of <material>  x  forms[<form>]
+# if it has no seed or override. Crafted forms (plates, gears...) are left to the recipe solver.
+#
+# A material's unit value (one ingot/gem) comes from, first match wins:
+#   1. this file:  value: 9.6   or   like: iron, factor: 0.8
+#   2. a seeded vanilla form (minecraft:iron_ingot / raw_iron / diamond ...)
+#   3. the worldgen survey (rarity of blocks tagged c:ores/<material>), if enabled
+
+forms:
+  ingots: 1.0
+  gems: 1.0
+  raw_materials: 1.0
+  dusts: 1.0
+  ores: 1.0
+  nuggets: 0.1111
+  storage_blocks: 9.0
+
+materials:
+  tin:      { like: copper, factor: 2.0 }
+  zinc:     { like: copper, factor: 2.0 }
+  lead:     { like: iron, factor: 1.0 }
+  silver:   { like: iron, factor: 1.5 }
+  nickel:   { like: iron, factor: 1.2 }
+  aluminum: { like: copper, factor: 2.0 }
+  osmium:   { like: iron, factor: 1.2 }
+  uranium:  { like: iron, factor: 2.0 }
+  platinum: { like: gold, factor: 1.5 }
+  cobalt:   { like: iron, factor: 2.5 }
+  sulfur:   { like: coal, factor: 0.8 }
+  fluorite: { like: lapis, factor: 1.2 }
+  # Alloys are normally made by recipe; list one here only if its recipe can't be read.

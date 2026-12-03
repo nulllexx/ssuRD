@@ -3,6 +3,7 @@ package org.raindrippy.serversideutils;
 import io.github.cdimascio.dotenv.Dotenv;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.GameRule;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
@@ -31,7 +32,6 @@ public class Main extends JavaPlugin {
      */
     private static final int DEFAULT_SEASON = 9;
     private static final String DEFAULT_THEME = "S8 reboot";
-    private static final boolean DIGITAL_ECONOMY_ENABLED = false;
     /**
      * Commands whose echo is kept out of the console and log files by {@link CommandLogFilter} --
      * /sync carries a password, the rest carry private messages. They still execute normally; this
@@ -59,6 +59,9 @@ public class Main extends JavaPlugin {
     private CombatLogManager combatLogManager;
     private PendingPaymentsManager pendingPaymentsManager;
     private AuthLocationsManager authLocationsManager;
+    private org.raindrippy.serversideutils.shop.ShopPricingService shopPricing;
+    /** The shop, selling, /sendmoney and balances: on or off from the admin panel. */
+    private EconomyToggle economy;
 
     @Override
     public void onEnable() {
@@ -104,7 +107,12 @@ public class Main extends JavaPlugin {
             return;
         }
 
-        scoreboardService = new ScoreboardService(econ, DIGITAL_ECONOMY_ENABLED, season.getSeason(),
+        economy = new EconomyToggle(getDataFolder(), getLogger());
+        economy.refresh();
+        getLogger().info("Economy is " + (economy.isEnabled() ? "on" : "off")
+                + " (set from the admin panel; " + EconomyToggle.FILE_NAME + ").");
+
+        scoreboardService = new ScoreboardService(econ, economy, season.getSeason(),
                 season.getTheme());
         if (scoreboardService.getManager() == null) {
             getLogger().severe("ScoreboardManager is null! Disabling plugin.");
@@ -149,7 +157,7 @@ public class Main extends JavaPlugin {
 
         PluginCommandHandler commandHandler = new PluginCommandHandler(
                 warningsManager, scoreboardService, configManager, pendingPaymentsManager,
-                combatLogManager, credentialsManager, authService, econ, DIGITAL_ECONOMY_ENABLED,
+                combatLogManager, credentialsManager, authService, econ, economy,
                 tickMonitor);
 
         CommandTabCompleter tabCompleter = new CommandTabCompleter();
@@ -164,6 +172,48 @@ public class Main extends JavaPlugin {
 
         warnIfPingShadowed();
         installCommandLogFilter();
+
+        // The server shop: every vanilla and modded item, auto-priced from the PriceCore mod's graph.
+        // Self-contained: without PriceCore it only logs and waits.
+        shopPricing = new org.raindrippy.serversideutils.shop.ShopPricingService(this);
+        shopPricing.start();
+        org.raindrippy.serversideutils.shop.ModShop modShop =
+                new org.raindrippy.serversideutils.shop.ModShop(this, shopPricing, econ, economy);
+        Bukkit.getPluginManager().registerEvents(modShop, this);
+        org.raindrippy.serversideutils.shop.PriceCommand priceCommand =
+                new org.raindrippy.serversideutils.shop.PriceCommand(shopPricing, modShop);
+        this.getCommand("mprice").setExecutor(priceCommand);
+        this.getCommand("mprice").setTabCompleter(priceCommand);
+        // In single-shop mode ModShop also answers these labels when EconomyShopGUI registered them first.
+        for (String cmd : new String[]{"shop", "sellall", "sellhand", "sellgui"}) {
+            this.getCommand(cmd).setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage("Only players can use the shop.");
+                    return true;
+                }
+                switch (command.getName()) {
+                    case "sellall" -> modShop.sellAll(player);
+                    case "sellhand" -> modShop.sellHand(player);
+                    case "sellgui" -> modShop.openSellBox(player);
+                    default -> modShop.open(player, args.length > 0 ? String.join(" ", args) : null);
+                }
+                return true;
+            });
+        }
+
+        // The admin panel switches the economy by rewriting economy.json; picked up within 2 seconds.
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!economy.refresh()) return;
+                boolean on = economy.isEnabled();
+                getLogger().info("Economy turned " + (on ? "on" : "off") + " from the admin panel.");
+                if (!on) modShop.closeAll();
+                Bukkit.broadcastMessage(on
+                        ? ChatColor.GREEN + "The economy is open: /shop, selling and /sendmoney are available."
+                        : ChatColor.RED + "The economy has been turned off: the shop, selling and /sendmoney are closed.");
+            }
+        }.runTaskTimer(this, 40L, 40L);
 
         new BukkitRunnable() {
             @Override
@@ -208,6 +258,7 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (shopPricing != null) shopPricing.stop();
         if (configManager != null) configManager.savePlayerCount();
         if (credentialsManager != null) credentialsManager.save();
         if (combatLogManager != null) combatLogManager.save();

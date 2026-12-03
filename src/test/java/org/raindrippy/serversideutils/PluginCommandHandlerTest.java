@@ -53,6 +53,8 @@ class PluginCommandHandlerTest {
     private AuthService authService;
     private CombatLogManager combatLogManager;
     private PluginCommandHandler handler;
+    /** The admin panel's economy toggle. */
+    private final boolean[] economyOn = {true};
 
     @BeforeEach
     void setUp() {
@@ -71,7 +73,7 @@ class PluginCommandHandlerTest {
         authService = mock(AuthService.class);
         combatLogManager = mock(CombatLogManager.class);
         handler = new PluginCommandHandler(warningsManager, scoreboardService, configManager,
-            pendingPaymentsManager, combatLogManager, credentialsManager, authService, econ, true,
+            pendingPaymentsManager, combatLogManager, credentialsManager, authService, econ, () -> economyOn[0],
             new TickMonitor(() -> 0L, TickMonitor.MsptSource.NONE));
     }
 
@@ -146,6 +148,25 @@ class PluginCommandHandlerTest {
         handler.onCommand(alice, command("sendmoney"), "sendmoney", new String[]{"Bob", "10"});
         assertTrue(drainFor(alice, "enough balance"));
         verify(econ, never()).withdrawPlayer(Mockito.any(OfflinePlayer.class), anyDouble());
+    }
+
+    @Test
+    @DisplayName("/sendmoney is refused while the economy is off, and on again once it is back")
+    void sendMoneyFollowsTheToggle() {
+        PlayerMock alice = server.addPlayer("Alice");
+        PlayerMock bob = server.addPlayer("Bob");
+        when(econ.getBalance(alice)).thenReturn(100.0);
+        when(econ.withdrawPlayer((OfflinePlayer) alice, 10.0)).thenReturn(ok(10.0));
+        when(econ.depositPlayer(bob, 10.0)).thenReturn(ok(10.0));
+
+        economyOn[0] = false;
+        handler.onCommand(alice, command("sendmoney"), "sendmoney", new String[]{"Bob", "10"});
+        assertTrue(drainFor(alice, "Digital economy is disabled"));
+        verify(econ, never()).withdrawPlayer(Mockito.any(OfflinePlayer.class), anyDouble());
+
+        economyOn[0] = true;
+        handler.onCommand(alice, command("sendmoney"), "sendmoney", new String[]{"Bob", "10"});
+        verify(econ).depositPlayer(bob, 10.0);
     }
 
     @Test

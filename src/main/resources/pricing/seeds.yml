@@ -1,0 +1,219 @@
+# Hand-set anchors for items with no recipe. They set the scale of the whole economy: every crafted
+# or machine-made item is priced from these. Values are in "seed units"; pricing.yml's
+# scale.anchor/anchor_value converts them to currency (cobblestone = 1 by default).
+#
+# Only list things that can't be crafted. Anything craftable is derived (and an explicit seed would
+# pin it, which overrides.yml is for).
+items:
+  # --- stone & earth
+  minecraft:cobblestone: 1
+  minecraft:cobbled_deepslate: 1
+  minecraft:dirt: 0.5
+  minecraft:grass_block: 1
+  minecraft:podzol: 1.5
+  minecraft:mycelium: 2
+  minecraft:mud: 1
+  minecraft:sand: 1
+  minecraft:red_sand: 1.2
+  minecraft:gravel: 1
+  minecraft:clay_ball: 1
+  minecraft:flint: 2
+  minecraft:netherrack: 0.5
+  minecraft:soul_sand: 1.5
+  minecraft:soul_soil: 1.5
+  minecraft:basalt: 1
+  minecraft:blackstone: 1
+  minecraft:end_stone: 2
+  minecraft:obsidian: 12
+  minecraft:crying_obsidian: 15
+  minecraft:tuff: 1
+  minecraft:calcite: 2
+  minecraft:dripstone_block: 2
+  minecraft:pointed_dripstone: 1
+  minecraft:granite: 1
+  minecraft:diorite: 1
+  minecraft:andesite: 1
+  minecraft:ice: 1
+  minecraft:snowball: 0.25
+  minecraft:magma_block: 3
+  minecraft:sculk: 3
+  minecraft:sculk_vein: 1
+  minecraft:sculk_catalyst: 40
+  minecraft:sculk_sensor: 20
+  minecraft:sculk_shrieker: 30
+  minecraft:moss_block: 2
+  minecraft:mangrove_roots: 2
+  minecraft:glow_lichen: 1
+  minecraft:cobweb: 5
+  minecraft:short_grass: 0.2
+  minecraft:fern: 0.2
+  minecraft:dead_bush: 0.5
+  minecraft:rooted_dirt: 1
+  minecraft:crimson_nylium: 1
+  minecraft:warped_nylium: 1
+  minecraft:sponge: 60
+  minecraft:wet_sponge: 60
+  minecraft:budding_amethyst: 500
+  minecraft:amethyst_cluster: 8
+  minecraft:reinforced_deepslate: 2000
+  # --- wood (logs anchor every plank, stick and wooden tool)
+  minecraft:oak_log: 4
+  minecraft:spruce_log: 4
+  minecraft:birch_log: 4
+  minecraft:jungle_log: 4
+  minecraft:acacia_log: 4
+  minecraft:dark_oak_log: 4
+  minecraft:mangrove_log: 4
+  minecraft:cherry_log: 4
+  minecraft:crimson_stem: 4
+  minecraft:warped_stem: 4
+  minecraft:bamboo: 0.5
+  # Stripping is done in-world (axe), not by recipe.
+  minecraft:stripped_oak_log: 4
+  minecraft:stripped_spruce_log: 4
+  minecraft:stripped_birch_log: 4
+  minecraft:stripped_jungle_log: 4
+  minecraft:stripped_acacia_log: 4
+  minecraft:stripped_dark_oak_log: 4
+  minecraft:stripped_mangrove_log: 4
+  minecraft:stripped_cherry_log: 4
+  minecraft:stripped_crimson_stem: 4
+  minecraft:stripped_warped_stem: 4
+  minecraft:stripped_bamboo_block: 4.5
+  # --- ores & minerals
+  minecraft:coal: 6
+  minecraft:raw_iron: 12
+  minecraft:raw_copper: 4
+  minecraft:raw_gold: 30
+  minecraft:diamond: 150
+  minecraft:emerald: 100
+  minecraft:lapis_lazuli: 6
+  minecraft:redstone: 4
+  minecraft:quartz: 6
+  minecraft:amethyst_shard: 5
+  minecraft:ancient_debris: 450
+  minecraft:glowstone_dust: 5
+  minecraft:gold_nugget: 3.5
+  minecraft:echo_shard: 80
+  # --- mob drops (anchored, so mob-drop estimation only prices modded mobs)
+  minecraft:rotten_flesh: 0.5
+  minecraft:bone: 2
+  minecraft:string: 2
+  minecraft:spider_eye: 3
+  minecraft:gunpowder: 5
+  minecraft:ender_pearl: 25
+  minecraft:blaze_rod: 30
+  minecraft:breeze_rod: 35
+  minecraft:ghast_tear: 60
+  minecraft:slime_ball: 8
+  minecraft:magma_cream: 12
+  minecraft:phantom_membrane: 20
+  minecraft:feather: 1.5
+  minecraft:leather: 4
+  minecraft:rabbit_hide: 1.5
+  minecraft:rabbit_foot: 15
+  minecraft:egg: 1
+  minecraft:ink_sac: 3
+  minecraft:glow_ink_sac: 8
+  minecraft:prismarine_shard: 6
+  minecraft:prismarine_crystals: 8
+  minecraft:nautilus_shell: 40
+  minecraft:heart_of_the_sea: 400
+  minecraft:shulker_shell: 120
+  minecraft:nether_star: 5000
+  minecraft:dragon_egg: 20000
+  minecraft:dragon_breath: 40
+  minecraft:turtle_scute: 30
+  minecraft:armadillo_scute: 10
+  minecraft:white_wool: 3
+  minecraft:honeycomb: 4
+  minecraft:wither_skeleton_skull: 400
+  minecraft:skeleton_skull: 150
+  minecraft:zombie_head: 150
+  minecraft:creeper_head: 200
+  minecraft:piglin_head: 200
+  minecraft:totem_of_undying: 400
+  minecraft:trident: 600
+  minecraft:elytra: 8000
+  minecraft:heavy_core: 1500
+  # --- food & farming
+  minecraft:beef: 3
+  minecraft:porkchop: 3
+  minecraft:chicken: 2
+  minecraft:mutton: 2.5
+  minecraft:rabbit: 2.5
+  minecraft:cod: 2
+  minecraft:salmon: 2.5
+  minecraft:tropical_fish: 4
+  minecraft:pufferfish: 4
+  minecraft:apple: 2
+  minecraft:wheat: 1
+  minecraft:wheat_seeds: 0.2
+  minecraft:carrot: 1
+  minecraft:potato: 1
+  minecraft:poisonous_potato: 0.5
+  minecraft:beetroot: 1
+  minecraft:beetroot_seeds: 0.2
+  minecraft:melon_slice: 0.5
+  minecraft:pumpkin: 2
+  minecraft:sugar_cane: 1
+  minecraft:cactus: 1
+  minecraft:kelp: 0.5
+  minecraft:cocoa_beans: 1.5
+  minecraft:sweet_berries: 0.5
+  minecraft:glow_berries: 1
+  minecraft:nether_wart: 2
+  minecraft:chorus_fruit: 2
+  minecraft:brown_mushroom: 1
+  minecraft:red_mushroom: 1
+  minecraft:crimson_fungus: 2
+  minecraft:warped_fungus: 2
+  minecraft:vine: 0.5
+  minecraft:lily_pad: 1
+  minecraft:sea_pickle: 2
+  minecraft:seagrass: 0.5
+  minecraft:torchflower_seeds: 10
+  minecraft:pitcher_pod: 10
+  minecraft:sniffer_egg: 300
+  # Items that hand back a container (bucket, bottle) are seeded by their contents only; the container's
+  # own value is added automatically.
+  minecraft:honey_bottle: 4
+  minecraft:milk_bucket: 2
+  # --- loot-only
+  minecraft:saddle: 60
+  minecraft:name_tag: 60
+  minecraft:enchanted_golden_apple: 4000
+  minecraft:music_disc_13: 100
+  minecraft:music_disc_cat: 100
+  minecraft:disc_fragment_5: 40
+  minecraft:goat_horn: 40
+  minecraft:trial_key: 30
+  minecraft:ominous_trial_key: 120
+  minecraft:netherite_upgrade_smithing_template: 900
+  minecraft:sentry_armor_trim_smithing_template: 200
+  minecraft:dune_armor_trim_smithing_template: 200
+  minecraft:coast_armor_trim_smithing_template: 200
+  minecraft:wild_armor_trim_smithing_template: 200
+  minecraft:ward_armor_trim_smithing_template: 400
+  minecraft:eye_armor_trim_smithing_template: 400
+  minecraft:vex_armor_trim_smithing_template: 400
+  minecraft:tide_armor_trim_smithing_template: 300
+  minecraft:snout_armor_trim_smithing_template: 300
+  minecraft:rib_armor_trim_smithing_template: 300
+  minecraft:spire_armor_trim_smithing_template: 400
+  minecraft:wayfinder_armor_trim_smithing_template: 200
+  minecraft:shaper_armor_trim_smithing_template: 200
+  minecraft:silence_armor_trim_smithing_template: 800
+  minecraft:raiser_armor_trim_smithing_template: 200
+  minecraft:host_armor_trim_smithing_template: 200
+  minecraft:flow_armor_trim_smithing_template: 300
+  minecraft:bolt_armor_trim_smithing_template: 300
+
+# Per millibucket. Water is free (infinite sources); lava has an infinite-ish cauldron/dripstone farm.
+fluids:
+  minecraft:water: 0
+  minecraft:lava: 0.004
+
+# Non-item resources modded machines consume (Mekanism chemicals etc.), per unit (usually mB).
+# Recipes needing a resource that isn't listed here can't price their output.
+resources: {}

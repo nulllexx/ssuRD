@@ -1,0 +1,38 @@
+# Items the auto-shop never lists. They are still priced (so recipes using them can be priced).
+
+# Whole mods. Currency-like mods create a second economy; list them here.
+namespaces:
+  - projecte
+  - lightmanscurrency
+  - numismatics
+
+# Item ids; * matches anything.
+items:
+  - minecraft:command_block*
+  - minecraft:chain_command_block
+  - minecraft:repeating_command_block
+  - minecraft:structure_*
+  - minecraft:jigsaw
+  - minecraft:barrier
+  - minecraft:light
+  - minecraft:debug_stick
+  - minecraft:knowledge_book
+  - minecraft:bedrock
+  - minecraft:spawner
+  - minecraft:trial_spawner
+  - minecraft:vault
+  - "*:creative_*"
+  - "*creative*"
+
+# Java regular expressions over ids, for anything the globs can't express.
+regex: []
+
+tags:
+  - c:hidden_from_recipe_viewers
+
+# An item listed only in these creative tabs is excluded.
+creative_tabs:
+  - minecraft:op_blocks
+  - minecraft:spawn_eggs
+
+spawn_eggs: true

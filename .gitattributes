@@ -2,3 +2,14 @@
 * text eol=lf
 
 # Reminder: Update this when we support Windows to use CRLF for windows files
+
+# Binary files: never touched by the eol rule above. Without this, git rewrote
+# CR LF byte pairs inside src/test/resources/pricing/vanilla-graph.json.gz and
+# corrupted it in the commit (the copy on disk stayed fine, so only CI broke).
+*.gz binary
+*.jar binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.db binary
