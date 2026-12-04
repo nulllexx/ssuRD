@@ -3,8 +3,9 @@ version: 12.0
 main: org.raindrippy.serversideutils.Main
 api-version: 1.21
 depend: [Vault]
-# Load after Essentials so its joke /ping ("Pong!") yields the label to ours.
-softdepend: [Essentials]
+# Load after Essentials so its joke /ping ("Pong!") yields the label to ours, and after
+# PowerRanks, whose usertags carry the nation tags.
+softdepend: [Essentials, PowerRanks]
 
 commands:
   eventhub:
@@ -118,6 +119,17 @@ commands:
     usage: /mprice <why|set|unset|recompute|publish|diff|report|exploits|probe>
     permission: serversideutils.mprice
 
+  nationtags:
+    description: Shows how Territoria nations map to tab-list tags, or syncs them now.
+    usage: /nationtags [sync]
+    permission: serversideutils.nationtags
+
+  nationcolor:
+    description: Picks the colour of your nation's tag in the tab list and chat.
+    usage: /nationcolor <colour|reset>
+    aliases: [nationcolour]
+    permission: serversideutils.nationcolor
+
 permissions:
   serversideutils.*:
     description: Gives access to all ServerSideUtils commands
@@ -141,6 +153,8 @@ permissions:
       serversideutils.modshop: true
       serversideutils.sell: true
       serversideutils.mprice.alerts: true
+      serversideutils.nationtags: true
+      serversideutils.nationcolor: true
   serversideutils.eventhub:
     description: Allows use of /eventhub
     default: true
@@ -215,4 +229,12 @@ permissions:
 
   serversideutils.sell:
     description: Allows /sellall, /sellhand and /sellgui
+    default: true
+
+  serversideutils.nationtags:
+    description: Allows /nationtags (nation tag status and sync)
+    default: op
+
+  serversideutils.nationcolor:
+    description: Allows /nationcolor (still needs the Territoria role to change nation settings)
     default: true
