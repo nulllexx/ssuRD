@@ -101,6 +101,15 @@ public class Main extends JavaPlugin {
                 Bukkit.getBukkitVersion(),
                 Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0).getName(), getLogger());
 
+        // Territoria nations as PowerRanks usertags ([FSOD] STAFF name) in the tab list and chat.
+        org.raindrippy.serversideutils.nationtags.NationTagSync nationTags =
+                new org.raindrippy.serversideutils.nationtags.NationTagSync(
+                        org.raindrippy.serversideutils.nationtags.PowerRanksBridge.live(getLogger()),
+                        new org.raindrippy.serversideutils.nationtags.NationTagConfig(getDataFolder(), getLogger()),
+                        getLogger());
+        nationTags.start(this);
+        this.getCommand("nationtags").setExecutor(nationTags);
+
         if (!setupEconomy()) {
             getLogger().severe("Vault economy not found! Disabling plugin.");
             getServer().getPluginManager().disablePlugin(this);
