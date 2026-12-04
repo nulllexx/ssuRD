@@ -124,6 +124,12 @@ commands:
     usage: /nationtags [sync]
     permission: serversideutils.nationtags
 
+  nationcolor:
+    description: Picks the colour of your nation's tag in the tab list and chat.
+    usage: /nationcolor <colour|reset>
+    aliases: [nationcolour]
+    permission: serversideutils.nationcolor
+
 permissions:
   serversideutils.*:
     description: Gives access to all ServerSideUtils commands
@@ -148,6 +154,7 @@ permissions:
       serversideutils.sell: true
       serversideutils.mprice.alerts: true
       serversideutils.nationtags: true
+      serversideutils.nationcolor: true
   serversideutils.eventhub:
     description: Allows use of /eventhub
     default: true
@@ -227,3 +234,7 @@ permissions:
   serversideutils.nationtags:
     description: Allows /nationtags (nation tag status and sync)
     default: op
+
+  serversideutils.nationcolor:
+    description: Allows /nationcolor (still needs the Territoria role to change nation settings)
+    default: true

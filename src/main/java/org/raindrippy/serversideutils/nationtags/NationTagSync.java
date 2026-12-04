@@ -1,6 +1,7 @@
 package org.raindrippy.serversideutils.nationtags;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -16,61 +17,61 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 
 /**
  * Keeps each online player's PowerRanks usertag set to their Territoria nation, so the tab list
  * and chat show {@code [FSOD] STAFF ma_cix42} for everyone, in the hand-made style.
  *
- * <p>Territoria puts nation members in its own scoreboard teams and leaves their tab name alone,
- * unless another plugin has put them in a different team: then it overwrites the tab name with the
- * full nation name. PowerRanks' tab sorting does exactly that, so it must be off
- * ({@code sorting.enabled: false} in {@code plugins/PowerRanks/tablist.yml}); this warns if not.
+ * <p>Our usertags are keyed {@code nation_<first 8 of the nation's UUID>}. A player in a nation
+ * gets that one tag (any tag typed by hand is replaced); a player who left their nation loses ours
+ * and keeps any others.
  *
- * <p>Our usertags are keyed {@code nation_<id>}. A player in a nation gets that one tag (any tag
- * typed by hand is replaced); a player who left their nation loses ours and keeps any others.
+ * <p>Commands: {@code /nationtags [sync]} for staff, and {@code /nationcolor <colour>} for anyone
+ * whose Territoria role may change their nation's settings.
  */
-public final class NationTagSync implements Listener, CommandExecutor {
+public final class NationTagSync implements Listener {
     /** Every 5 seconds: joining, leaving or renaming a nation shows up within that. */
     private static final long PERIOD_TICKS = 100L;
-    /** After a join, give Territoria's own login sync and PowerRanks' join handling time to run. */
+    /** After a join, let PowerRanks' own join handling run first. */
     private static final long JOIN_DELAY_TICKS = 60L;
+    /** Staff: /nationtags, and /nationcolor for any nation. */
+    static final String STAFF_PERMISSION = "serversideutils.nationtags";
 
-    /**
-     * An online player as the scoreboard shows them.
-     *
-     * @param nation      their nation, or null if they have none
-     * @param foreignTeam the name of a non-Territoria team holding them, or null. Their nation is
-     *                    then unknown and they are left alone.
-     */
-    public record Online(String name, UUID uuid, NationTags.Nation nation, String foreignTeam) {
+    /** An online player and their nation (null if none). */
+    public record Online(String name, UUID uuid, NationTags.Nation nation) {
     }
 
     private final PowerRanksBridge powerRanks;
+    private final TerritoriaBridge territoria;
     private final NationTagConfig config;
     private final Logger logger;
-    private boolean warnedForeignTeam;
     private boolean warnedFailure;
     private JavaPlugin plugin;
 
-    public NationTagSync(PowerRanksBridge powerRanks, NationTagConfig config, Logger logger) {
+    public NationTagSync(PowerRanksBridge powerRanks, TerritoriaBridge territoria,
+                         NationTagConfig config, Logger logger) {
         this.powerRanks = powerRanks;
+        this.territoria = territoria;
         this.config = config;
         this.logger = logger;
     }
 
-    /** Starts the periodic sync and the join hook. */
+    /** Starts the periodic sync, the join hook and the two commands. */
     public void start(JavaPlugin plugin) {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::syncNow, 40L, PERIOD_TICKS);
+        plugin.getCommand("nationtags").setExecutor(new StatusCommand());
+        ColourCommand colour = new ColourCommand();
+        plugin.getCommand("nationcolor").setExecutor(colour);
+        plugin.getCommand("nationcolor").setTabCompleter(colour);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -78,52 +79,23 @@ public final class NationTagSync implements Listener, CommandExecutor {
         Bukkit.getScheduler().runTaskLater(plugin, this::syncNow, JOIN_DELAY_TICKS);
     }
 
-    /**
-     * {@code /nationtags [sync]}: what nation tags see (every Territoria team, and each online
-     * player's team and usertags), or sync now.
-     */
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length > 0 && args[0].equalsIgnoreCase("sync")) {
-            syncNow();
-            sender.sendMessage(ChatColor.GREEN + "Nation tags synced.");
-            return true;
-        }
-        config.refresh();
-        boolean pr = powerRanks.available();
-        sender.sendMessage(ChatColor.GOLD + "Nation tags: " + (config.isEnabled() ? "on" : "off (nation-tags.yml)")
-                + ChatColor.GOLD + ", PowerRanks: " + (pr ? "found" : "missing or unreadable"));
-        Scoreboard main = Bukkit.getScoreboardManager().getMainScoreboard();
-        for (Team team : main.getTeams()) {
-            if (!team.getName().startsWith(NationTags.TEAM_PREFIX)) {
-                continue;
-            }
-            NationTags.Nation nation = NationTags.parseTeam(team.getName(), team.getPrefix());
-            String shown = nation == null ? ChatColor.RED + "unreadable prefix"
-                    : ChatColor.translateAlternateColorCodes('&', NationTags.usertagValue(
-                            config.tagFor(nation), config.colourFor(nation)))
-                    + ChatColor.GRAY + " " + nation.name();
-            sender.sendMessage(ChatColor.GRAY + team.getName() + " " + shown + ChatColor.GRAY
-                    + " prefix=" + team.getPrefix().replace('\u00a7', '&')
-                    + " members=" + team.getEntries());
-        }
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            Team team = main.getEntryTeam(player.getName());
-            sender.sendMessage(ChatColor.GRAY + player.getName() + ": team="
-                    + (team == null ? "none" : team.getName())
-                    + (pr ? " usertags=" + powerRanks.playerTags(player.getUniqueId()) : ""));
-        }
-        return true;
+    private boolean ready() {
+        return config.isEnabled() && powerRanks.available() && territoria.available();
     }
 
-    /** Reads the scoreboard and brings PowerRanks in line. Main thread only. */
+    /** Reads Territoria and brings PowerRanks in line. Main thread only. */
     public void syncNow() {
         config.refresh();
-        if (!config.isEnabled() || !powerRanks.available()) {
+        if (!ready()) {
             return;
         }
         try {
-            sync(readOnlinePlayers());
+            List<Online> players = new ArrayList<>();
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                players.add(new Online(player.getName(), player.getUniqueId(),
+                        territoria.nationOf(player.getUniqueId())));
+            }
+            sync(players);
             warnedFailure = false;
         } catch (RuntimeException e) {
             if (!warnedFailure) {
@@ -133,28 +105,10 @@ public final class NationTagSync implements Listener, CommandExecutor {
         }
     }
 
-    private static List<Online> readOnlinePlayers() {
-        Scoreboard main = Bukkit.getScoreboardManager().getMainScoreboard();
-        List<Online> out = new ArrayList<>();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            Team team = main.getEntryTeam(player.getName());
-            NationTags.Nation nation = null;
-            String foreign = null;
-            if (team != null) {
-                if (team.getName().startsWith(NationTags.TEAM_PREFIX)) {
-                    nation = NationTags.parseTeam(team.getName(), team.getPrefix());
-                } else {
-                    foreign = team.getName();
-                }
-            }
-            out.add(new Online(player.getName(), player.getUniqueId(), nation, foreign));
-        }
-        return out;
-    }
-
     /** Issues the PowerRanks commands that bring these players' usertags in line. */
     void sync(List<Online> players) {
-        Map<String, String> defined = lowerKeys(powerRanks.usertags());
+        Map<String, String> defined = new HashMap<>();
+        powerRanks.usertags().forEach((k, v) -> defined.put(k.toLowerCase(Locale.ROOT), v));
 
         // The usertags themselves: create new nations', update renamed or recoloured ones.
         Map<String, NationTags.Nation> nations = new LinkedHashMap<>();
@@ -177,10 +131,6 @@ public final class NationTagSync implements Listener, CommandExecutor {
         }
 
         for (Online p : players) {
-            if (p.foreignTeam() != null) {
-                warnForeignTeam(p);
-                continue;
-            }
             Set<String> tags = powerRanks.playerTags(p.uuid());
             if (p.nation() != null) {
                 String key = p.nation().key();
@@ -199,21 +149,142 @@ public final class NationTagSync implements Listener, CommandExecutor {
         }
     }
 
-    private void warnForeignTeam(Online p) {
-        if (warnedForeignTeam) {
-            return;
-        }
-        warnedForeignTeam = true;
-        logger.warning(p.name() + " is in scoreboard team '" + p.foreignTeam() + "', so Territoria "
-                + "cannot put them in their nation's team and overwrites their tab name. Nation tags "
-                + "skip such players. If that team is PowerRanks' tab sorting (named like 0-Owner), "
-                + "set sorting.enabled: false in plugins/PowerRanks/tablist.yml, restart, and "
-                + "remove the leftover teams with /team remove <name>.");
+    private String preview(NationTags.Nation nation) {
+        return ChatColor.translateAlternateColorCodes('&',
+                NationTags.usertagValue(config.tagFor(nation), config.colourFor(nation)));
     }
 
-    private static Map<String, String> lowerKeys(Map<String, String> map) {
-        Map<String, String> out = new HashMap<>();
-        map.forEach((k, v) -> out.put(k.toLowerCase(Locale.ROOT), v));
-        return out;
+    /** {@code /nationtags [sync]}: what nation tags see, or sync now. */
+    private final class StatusCommand implements CommandExecutor {
+        @Override
+        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            if (args.length > 0 && args[0].equalsIgnoreCase("sync")) {
+                syncNow();
+                sender.sendMessage(ChatColor.GREEN + "Nation tags synced.");
+                return true;
+            }
+            config.refresh();
+            boolean pr = powerRanks.available();
+            boolean tr = territoria.available();
+            sender.sendMessage(ChatColor.GOLD + "Nation tags: "
+                    + (config.isEnabled() ? "on" : "off (nation-tags.yml)")
+                    + ", PowerRanks: " + (pr ? "found" : "missing")
+                    + ", Territoria: " + (tr ? "found" : "missing"));
+            if (!tr) {
+                return true;
+            }
+            for (NationTags.Nation nation : territoria.nations()) {
+                sender.sendMessage(preview(nation) + ChatColor.GRAY + " " + nation.name()
+                        + " (" + nation.key() + ", colour "
+                        + (config.hasPickedColour(nation.id()) ? "picked" : "from Territoria") + ")");
+            }
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                NationTags.Nation nation = territoria.nationOf(player.getUniqueId());
+                sender.sendMessage(ChatColor.GRAY + player.getName() + ": "
+                        + (nation == null ? "no nation" : nation.name())
+                        + (pr ? ", usertags " + powerRanks.playerTags(player.getUniqueId()) : ""));
+            }
+            return true;
+        }
+    }
+
+    /**
+     * {@code /nationcolor <colour|reset>}: sets the colour of your nation's tag. Needs your
+     * Territoria role to allow changing the nation's settings (leaders always can). Staff can add
+     * a nation name to set any nation's.
+     */
+    private final class ColourCommand implements TabExecutor {
+        @Override
+        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            if (!ready()) {
+                sender.sendMessage(ChatColor.RED + "Nation tags are not available right now.");
+                return true;
+            }
+            if (args.length == 0) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /" + label + " <colour|reset>"
+                        + (sender.hasPermission(STAFF_PERMISSION) ? " [nation]" : ""));
+                sender.sendMessage(ChatColor.GRAY + "Colours: " + colourList());
+                return true;
+            }
+
+            NationTags.Nation nation;
+            if (args.length > 1) {
+                if (!sender.hasPermission(STAFF_PERMISSION)) {
+                    sender.sendMessage(ChatColor.RED + "You can only change your own nation's colour.");
+                    return true;
+                }
+                String wanted = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+                nation = territoria.nations().stream()
+                        .filter(n -> n.name().equalsIgnoreCase(wanted)).findFirst().orElse(null);
+                if (nation == null) {
+                    sender.sendMessage(ChatColor.RED + "No nation is called " + wanted + ".");
+                    return true;
+                }
+            } else {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage("From the console, add the nation: /" + label + " <colour> <nation>");
+                    return true;
+                }
+                nation = territoria.nationOf(player.getUniqueId());
+                if (nation == null) {
+                    sender.sendMessage(ChatColor.RED + "You are not in a nation.");
+                    return true;
+                }
+                if (!territoria.canManage(player.getUniqueId()) && !sender.hasPermission(STAFF_PERMISSION)) {
+                    sender.sendMessage(ChatColor.RED + "Only your nation's leader, or a role allowed "
+                            + "to change its settings, can pick the tag colour.");
+                    return true;
+                }
+            }
+
+            char code;
+            if (args[0].equalsIgnoreCase("reset")) {
+                code = 0;
+            } else {
+                code = NationTags.parseColour(args[0]);
+                if (code == 0) {
+                    sender.sendMessage(ChatColor.RED + "Unknown colour '" + args[0] + "'. Colours: "
+                            + colourList());
+                    return true;
+                }
+            }
+            config.setColour(nation.id(), code);
+            syncNow();
+            sender.sendMessage(ChatColor.GREEN + nation.name() + "'s tag is now " + preview(nation)
+                    + ChatColor.GREEN + (code == 0 ? " (back to the nation's own colour)." : "."));
+            return true;
+        }
+
+        @Override
+        public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+            List<String> out = new ArrayList<>();
+            if (args.length == 1) {
+                List<String> options = new ArrayList<>(NationTags.colourNames());
+                options.add("reset");
+                for (String option : options) {
+                    if (option.startsWith(args[0].toLowerCase(Locale.ROOT))) {
+                        out.add(option);
+                    }
+                }
+            } else if (args.length == 2 && sender.hasPermission(STAFF_PERMISSION) && territoria.available()) {
+                for (NationTags.Nation n : territoria.nations()) {
+                    if (n.name().toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                        out.add(n.name());
+                    }
+                }
+            }
+            return out;
+        }
+
+        private String colourList() {
+            StringBuilder out = new StringBuilder();
+            for (String name : NationTags.colourNames()) {
+                if (out.length() > 0) {
+                    out.append(ChatColor.GRAY).append(", ");
+                }
+                out.append(ChatColor.getByChar(NationTags.parseColour(name))).append(name);
+            }
+            return out.toString();
+        }
     }
 }

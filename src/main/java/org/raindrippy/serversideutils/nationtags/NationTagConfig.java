@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -14,40 +15,45 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * {@code nation-tags.yml} in the plugin's data folder: the switch, and hand-picked tags or
- * colours for nations whose automatic ones are wrong. Re-read while running when the file
- * changes; written with defaults when missing.
+ * The nation tag settings in the plugin's data folder:
+ * <ul>
+ *   <li>{@code nation-tags.yml}, edited by staff: the switch, and hand-picked tags for nations
+ *       whose initials are wrong. Re-read while running when it changes; written with defaults
+ *       when missing.</li>
+ *   <li>{@code nation-colors.yml}, written by {@code /nationcolor}: the colour each nation picked,
+ *       by nation UUID so a rename keeps it.</li>
+ * </ul>
  */
 public final class NationTagConfig {
     static final String FILE_NAME = "nation-tags.yml";
+    static final String COLOURS_FILE_NAME = "nation-colors.yml";
 
     static final String DEFAULT_FILE = """
             # Nation tags: each player's Territoria nation is shown as a short PowerRanks usertag,
             # e.g. &7[&cFSOD&7], in the tab list and chat. Changes here apply within a few seconds.
+            # Tag colours are picked in game with /nationcolor (stored in nation-colors.yml).
             enabled: true
 
             # The tag for a nation, when its initials are not what you want.
             # Key: the nation's exact name. Letters and digits only, at most 6.
             tags:
               # The-Free-State-Of-Danzig: DZG
-
-            # The colour of a nation's tag: a colour code (0-9, a-f), as in &c.
-            # Default: the code nearest the nation's colour in Territoria.
-            colors:
-              # The_Astryx_Federation: d
             """;
 
     private final File file;
+    private final File coloursFile;
     private final Logger logger;
     private boolean enabled = true;
     private Map<String, String> tags = Map.of();
-    private Map<String, Character> colours = Map.of();
+    private final Map<UUID, Character> colours = new HashMap<>();
     private long seenModified = Long.MIN_VALUE;
     private long seenLength = Long.MIN_VALUE;
 
     public NationTagConfig(File dataFolder, Logger logger) {
         this.file = new File(dataFolder, FILE_NAME);
+        this.coloursFile = new File(dataFolder, COLOURS_FILE_NAME);
         this.logger = logger;
+        loadColours();
     }
 
     public boolean isEnabled() {
@@ -62,13 +68,58 @@ public final class NationTagConfig {
         return tag.isEmpty() ? "?" : tag;
     }
 
-    /** The colour code for a nation's tag: the override if set, else the nation's own. */
+    /** The colour code for a nation's tag: the one it picked, else the nearest to its own. */
     public char colourFor(NationTags.Nation nation) {
-        Character override = colours.get(nation.name().toLowerCase(Locale.ROOT));
-        return override != null ? override : nation.colour();
+        Character picked = colours.get(nation.id());
+        return picked != null ? picked : NationTags.nearestCode(nation.rgb());
     }
 
-    /** Reads the file again if it changed; writes the default one when it is missing. */
+    /** Whether the nation picked its colour (rather than using its Territoria colour). */
+    public boolean hasPickedColour(UUID nation) {
+        return colours.containsKey(nation);
+    }
+
+    /** Sets (or, with 0, clears) a nation's picked colour and saves it. */
+    public void setColour(UUID nation, char code) {
+        if (code == 0) {
+            colours.remove(nation);
+        } else {
+            colours.put(nation, code);
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        colours.forEach((id, c) -> yaml.set(id.toString(), String.valueOf(c)));
+        try {
+            yaml.save(coloursFile);
+        } catch (IOException e) {
+            logger.warning("Could not save " + COLOURS_FILE_NAME + ": " + e.getMessage());
+        }
+    }
+
+    private void loadColours() {
+        if (!coloursFile.exists()) {
+            return;
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(coloursFile);
+        } catch (IOException | InvalidConfigurationException e) {
+            logger.warning(COLOURS_FILE_NAME + " could not be read (" + e.getMessage()
+                    + "); nations use their own colours until one is picked again");
+            return;
+        }
+        for (String key : yaml.getKeys(false)) {
+            char code = NationTags.parseColour(String.valueOf(yaml.get(key)));
+            try {
+                if (code != 0) {
+                    colours.put(UUID.fromString(key), code);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // not a nation id; skip
+            }
+        }
+    }
+
+    /** Reads nation-tags.yml again if it changed; writes the default one when it is missing. */
     public void refresh() {
         if (!file.exists()) {
             writeDefault();
@@ -120,22 +171,6 @@ public final class NationTagConfig {
                 newTags.put(nation.toLowerCase(Locale.ROOT), tag);
             }
         }
-
-        Map<String, Character> newColours = new HashMap<>();
-        ConfigurationSection colourSection = yaml.getConfigurationSection("colors");
-        if (colourSection != null) {
-            for (String nation : colourSection.getKeys(false)) {
-                String code = String.valueOf(colourSection.get(nation)).trim()
-                        .replace("&", "").toLowerCase(Locale.ROOT);
-                if (!code.matches("[0-9a-f]")) {
-                    logger.warning(FILE_NAME + ": the colour for " + nation
-                            + " must be one code, 0-9 or a-f; using the nation's colour");
-                    continue;
-                }
-                newColours.put(nation.toLowerCase(Locale.ROOT), code.charAt(0));
-            }
-        }
         tags = newTags;
-        colours = newColours;
     }
 }

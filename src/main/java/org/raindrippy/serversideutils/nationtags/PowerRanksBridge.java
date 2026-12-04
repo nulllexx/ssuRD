@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -32,6 +33,9 @@ public interface PowerRanksBridge {
     /** Runs {@code /powerranks <args>} as the console. */
     void command(String args);
 
+    /** Has PowerRanks write the player's tab name again. */
+    void refreshTabName(Player player);
+
     /** The bridge to the PowerRanks running on this server. */
     static PowerRanksBridge live(Logger logger) {
         return new Live(logger);
@@ -41,6 +45,8 @@ public interface PowerRanksBridge {
         private final Logger logger;
         private ClassLoader loader;
         private MethodHandle getUsertagManager;
+        private MethodHandle getInstance;
+        private MethodHandle updateTablistName;
         private Method getMap;
         private Object playersApi;
         private Method getPlayer;
@@ -83,12 +89,18 @@ public interface PowerRanksBridge {
             MethodHandle usertagManager = MethodHandles.publicLookup()
                     .findStatic(main, "getUsertagManager", MethodType.methodType(configManager));
             Method map = configManager.getMethod("getMap", String.class, Map.class);
+            MethodHandle instance = MethodHandles.publicLookup()
+                    .findStatic(main, "getInstance", MethodType.methodType(main));
+            MethodHandle updateTab = MethodHandles.publicLookup()
+                    .findVirtual(main, "updateTablistName", MethodType.methodType(void.class, Player.class));
             Class<?> api = Class.forName("nl.svenar.powerranks.api.PowerRanksAPI", true, cl);
             Object players = api.getMethod("getPlayersAPI").invoke(api.getConstructor().newInstance());
             Method player = players.getClass().getMethod("get", UUID.class);
             Method tags = Class.forName("nl.svenar.powerranks.common.structure.PRPlayer", true, cl)
                     .getMethod("getUsertags");
             getUsertagManager = usertagManager;
+            getInstance = instance;
+            updateTablistName = updateTab;
             getMap = map;
             playersApi = players;
             getPlayer = player;
@@ -127,6 +139,15 @@ public interface PowerRanksBridge {
                 return out;
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("could not read a player's PowerRanks usertags", e);
+            }
+        }
+
+        @Override
+        public void refreshTabName(Player player) {
+            try {
+                updateTablistName.invoke(getInstance.invoke(), player);
+            } catch (Throwable e) {
+                throw new IllegalStateException("could not refresh a PowerRanks tab name", e);
             }
         }
 

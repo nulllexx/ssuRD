@@ -1,22 +1,17 @@
 package org.raindrippy.serversideutils.nationtags;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Turns a Territoria nation into a short PowerRanks usertag in the style staff used to write by
  * hand: {@code &7[&cFSOD&7]}, gray brackets around the nation's initials in its colour.
- *
- * <p>Territoria keeps every nation in a scoreboard team named {@code tr_<8 hex>} whose prefix is
- * {@code "[Nation-Name] "} in the nation's colour. That team is the only part of Territoria a Bukkit
- * plugin can see, so it is what this reads.
  */
 public final class NationTags {
-    /** Territoria's team names: {@code tr_} plus the first 8 characters of the nation's UUID. */
-    public static final String TEAM_PREFIX = "tr_";
     /** Our PowerRanks usertag keys, so ours can be told apart from tags staff made by hand. */
     public static final String KEY_PREFIX = "nation_";
     static final int MAX_TAG_LENGTH = 6;
@@ -27,66 +22,37 @@ public final class NationTags {
             0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
             0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
 
-    private static final Pattern HEX_COLOUR =
-            Pattern.compile("§x((?:§[0-9a-fA-F]){6})");
-    private static final Pattern LEGACY_COLOUR = Pattern.compile("§([0-9a-fA-F])");
-    private static final Pattern FORMAT_CODE = Pattern.compile("§[0-9a-fk-orxA-FK-ORX]");
-    private static final Pattern BRACKETED = Pattern.compile("^\\s*\\[(.+)]\\s*$");
+    /** Colour names players can pick, by code; the first name per code is the one shown. */
+    private static final Map<String, Character> COLOUR_NAMES = new LinkedHashMap<>();
+
+    static {
+        String[][] names = {
+                {"red", "c"}, {"dark_red", "4"}, {"gold", "6"}, {"orange", "6"}, {"yellow", "e"},
+                {"green", "a"}, {"lime", "a"}, {"dark_green", "2"}, {"aqua", "b"}, {"cyan", "b"},
+                {"dark_aqua", "3"}, {"teal", "3"}, {"blue", "9"}, {"dark_blue", "1"}, {"navy", "1"},
+                {"pink", "d"}, {"light_purple", "d"}, {"magenta", "d"}, {"purple", "5"},
+                {"dark_purple", "5"}, {"white", "f"}, {"gray", "7"}, {"grey", "7"},
+                {"dark_gray", "8"}, {"dark_grey", "8"}, {"black", "0"}};
+        for (String[] n : names) {
+            COLOUR_NAMES.put(n[0], n[1].charAt(0));
+        }
+    }
 
     private NationTags() {
     }
 
     /**
-     * A nation as its Territoria team shows it.
+     * A Territoria nation.
      *
-     * @param id     the team name without {@code tr_}; stable across renames
-     * @param name   the nation's name, e.g. {@code The-Free-State-Of-Danzig}
-     * @param colour the chat colour code nearest the nation's colour, or {@code 'f'} if the
-     *               prefix carried none
+     * @param id   the nation's UUID; stable across renames
+     * @param name the nation's name, e.g. {@code The-Free-State-Of-Danzig}
+     * @param rgb  the nation's colour in Territoria (map, banner)
      */
-    public record Nation(String id, String name, char colour) {
+    public record Nation(UUID id, String name, int rgb) {
         /** The PowerRanks usertag key for this nation. */
         public String key() {
-            return KEY_PREFIX + id;
+            return KEY_PREFIX + id.toString().substring(0, 8);
         }
-    }
-
-    /**
-     * Reads a Territoria team. Returns null for any other team, or one whose prefix holds no name.
-     *
-     * @param prefix the team prefix as Bukkit gives it: legacy text with {@code §} codes
-     */
-    public static Nation parseTeam(String teamName, String prefix) {
-        if (teamName == null || !teamName.startsWith(TEAM_PREFIX) || prefix == null) {
-            return null;
-        }
-        String id = teamName.substring(TEAM_PREFIX.length());
-        if (id.isEmpty()) {
-            return null;
-        }
-        String plain = FORMAT_CODE.matcher(prefix).replaceAll("");
-        Matcher bracketed = BRACKETED.matcher(plain);
-        String name = (bracketed.matches() ? bracketed.group(1) : plain).trim();
-        if (name.isEmpty()) {
-            return null;
-        }
-        return new Nation(id, name, colourOf(prefix));
-    }
-
-    /** The colour code nearest the first colour in a legacy-coded string; {@code 'f'} if none. */
-    static char colourOf(String legacy) {
-        Matcher hex = HEX_COLOUR.matcher(legacy);
-        Matcher code = LEGACY_COLOUR.matcher(legacy);
-        int hexAt = hex.find() ? hex.start() : Integer.MAX_VALUE;
-        int codeAt = code.find() ? code.start() : Integer.MAX_VALUE;
-        if (hexAt == Integer.MAX_VALUE && codeAt == Integer.MAX_VALUE) {
-            return 'f';
-        }
-        if (hexAt <= codeAt) {
-            String digits = hex.group(1).replace("§", "");
-            return nearestCode(Integer.parseInt(digits, 16));
-        }
-        return Character.toLowerCase(code.group(1).charAt(0));
     }
 
     /** The chat colour code closest to an RGB colour. */
@@ -107,6 +73,48 @@ public final class NationTags {
             }
         }
         return best;
+    }
+
+    /**
+     * A colour a player typed: a name ({@code red}, {@code dark_blue}), or a code ({@code c},
+     * {@code &c}). Returns 0 if it is neither.
+     */
+    public static char parseColour(String input) {
+        if (input == null) {
+            return 0;
+        }
+        String s = input.trim().toLowerCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        Character named = COLOUR_NAMES.get(s);
+        if (named != null) {
+            return named;
+        }
+        if (s.startsWith("&") || s.startsWith("§")) {
+            s = s.substring(1);
+        }
+        return s.length() == 1 && "0123456789abcdef".indexOf(s.charAt(0)) >= 0 ? s.charAt(0) : 0;
+    }
+
+    /** The colour names to offer, one per colour. */
+    public static List<String> colourNames() {
+        List<String> out = new ArrayList<>();
+        List<Character> seen = new ArrayList<>();
+        COLOUR_NAMES.forEach((name, code) -> {
+            if (!seen.contains(code)) {
+                seen.add(code);
+                out.add(name);
+            }
+        });
+        return out;
+    }
+
+    /** The name shown for a colour code, e.g. {@code red} for {@code c}. */
+    public static String colourName(char code) {
+        for (Map.Entry<String, Character> e : COLOUR_NAMES.entrySet()) {
+            if (e.getValue() == code) {
+                return e.getKey();
+            }
+        }
+        return "&" + code;
     }
 
     /**
