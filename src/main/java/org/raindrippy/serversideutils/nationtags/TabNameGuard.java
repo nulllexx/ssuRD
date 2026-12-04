@@ -11,11 +11,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Team;
 
 /**
- * Keeps the tab list ours (PowerRanks'), not Territoria's.
+ * Keeps player names ours (PowerRanks'), not Territoria's.
  *
  * <ul>
+ *   <li>Territoria puts nation members in scoreboard teams named {@code tr_<id>} whose prefix is
+ *       {@code [Full-Nation-Name] }. A team prefix is part of the player's display name, so it
+ *       showed in join and death messages and above heads, e.g. {@code [The-Free-State-Of-Danzig]
+ *       Joe joined the game}. This clears those prefixes every tick; Territoria sets them again
+ *       on logins and nation changes, which run after the join message is built.</li>
  *   <li>Territoria rewrites a player's tab name to {@code [Full-Nation-Name] name} through
  *       NeoForge's {@code TabListNameFormat} event. This undoes whatever mods do in that event: a
  *       listener at HIGHEST priority notes the name, one at LOWEST puts it back.</li>
@@ -26,6 +32,8 @@ import org.bukkit.plugin.java.JavaPlugin;
  * </ul>
  */
 public final class TabNameGuard implements Listener {
+    /** Territoria's team names: {@code tr_} plus the first 8 characters of the nation's UUID. */
+    static final String TERRITORIA_TEAM_PREFIX = "tr_";
     private final PowerRanksBridge powerRanks;
     private final Logger logger;
     private JavaPlugin plugin;
@@ -42,6 +50,16 @@ public final class TabNameGuard implements Listener {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         hookNeoForge();
+        Bukkit.getScheduler().runTaskTimer(plugin, TabNameGuard::clearTerritoriaPrefixes, 1L, 1L);
+    }
+
+    /** Empties the prefix of every Territoria team. Cheap when nothing changed. */
+    static void clearTerritoriaPrefixes() {
+        for (Team team : Bukkit.getScoreboardManager().getMainScoreboard().getTeams()) {
+            if (team.getName().startsWith(TERRITORIA_TEAM_PREFIX) && !team.getPrefix().isEmpty()) {
+                team.setPrefix("");
+            }
+        }
     }
 
     public boolean isHooked() {
