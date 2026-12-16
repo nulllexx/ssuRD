@@ -4,6 +4,10 @@ on:
   # Push to main ships to prod: build -> backup -> scp -> restart container.
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE*'
+      - '**/.gitignore'
   # Manual dispatch stays for deploying any other branch/tag/SHA (requires the confirm gate).
   workflow_dispatch:
     inputs:
