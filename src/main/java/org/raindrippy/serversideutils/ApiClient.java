@@ -26,10 +26,14 @@ public class ApiClient {
 
     private final Logger logger;
 
+    // A colocated apiRD can serve game authentication even without public DNS or NAT loopback.
+    private static final String API_BASE = Boolean.getBoolean("raindrippy.localApi")
+            ? "http://127.0.0.1:15000/api" : "https://bakosmp.go.ro/api";
+
     // Shared login endpoint for users and admins; returns a "userToken" Set-Cookie
     // used to authenticate the ban request. (Not /api/v-creds, which is MC-auth only.)
-    private static final String ADMIN_LOGIN_URL = "https://bakosmp.go.ro/api/login";
-    private static final String BAN_URL = "https://bakosmp.go.ro/api/admin/moderate";
+    private static final String ADMIN_LOGIN_URL = API_BASE + "/login";
+    private static final String BAN_URL = API_BASE + "/admin/moderate";
     // 3-day ban type (matches the "3d" type used in queryStatus).
     private static final String BAN_TYPE = "3d";
 
@@ -100,7 +104,7 @@ public class ApiClient {
             Gson gson = new Gson();
             LoginRequest request = new LoginRequest(username, password);
             String json = gson.toJson(request);
-            HttpUtil.HttpResponse res = HttpUtil.postJson("https://bakosmp.go.ro/api/v-creds", json, null);
+            HttpUtil.HttpResponse res = HttpUtil.postJson(API_BASE + "/v-creds", json, null);
             if (res.statusCode == 401) {
                 return LoginResult.INVALID_CREDENTIALS;
             }
@@ -135,7 +139,7 @@ public class ApiClient {
 
     public boolean queryStatus(String username, Player p) {
         try {
-            String url = "https://bakosmp.go.ro/api/accstatus-cuser?username="
+            String url = API_BASE + "/accstatus-cuser?username="
                     + URLEncoder.encode(username, StandardCharsets.UTF_8);
             HttpUtil.HttpResponse res = HttpUtil.get(url);
             if (res.statusCode == 200) return true;
